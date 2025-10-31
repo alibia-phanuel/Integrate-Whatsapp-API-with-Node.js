@@ -1,6 +1,6 @@
 # WhatsApp Cloud API – Express TypeScript + Swagger UI
 
-![Avatar](https://i.ibb.co/N6WcwFTW/pp.png)
+![Avatar](https://gigantic-rose-5x2h1c0s81.edgeone.app/pp.png)
 ## 1️⃣ Présentation
 
 Cette API permet d'envoyer des **messages WhatsApp** (texte, template, média) via l’API WhatsApp Cloud de Facebook.  
