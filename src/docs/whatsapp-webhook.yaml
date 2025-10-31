@@ -1,0 +1,247 @@
+openapi: 3.0.3
+info:
+  title: WhatsApp Webhook API
+  version: 1.0.0
+  description: |
+    Ce webhook reçoit les événements envoyés par **WhatsApp Cloud API**.
+    Il est utilisé pour :
+    - Vérifier la connexion avec Meta (GET)
+    - Recevoir les messages entrants (texte, image, audio, vidéo, etc.)
+    - Suivre les changements de statut de messages (envoyé, lu, délivré…)
+
+servers:
+  - url: https://your-domain.com/api/whatsapp
+    description: URL de production
+  - url: http://localhost:4000/api/whatsapp
+    description: URL de développement locale
+
+paths:
+  /webhook:
+    get:
+      summary: Vérification du webhook (setup Meta)
+      description: |
+        Meta appelle cette route lors de la configuration du webhook.
+        Si le `verify_token` correspond à celui défini dans ton `.env`, le webhook est validé.
+      parameters:
+        - in: query
+          name: hub.mode
+          schema:
+            type: string
+          required: false
+          example: subscribe
+        - in: query
+          name: hub.verify_token
+          schema:
+            type: string
+          required: false
+          example: my-verify-token
+        - in: query
+          name: hub.challenge
+          schema:
+            type: string
+          required: false
+          example: 1234567890
+      responses:
+        "200":
+          description: Webhook vérifié avec succès
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: "1234567890"
+        "403":
+          description: Token invalide
+    post:
+      summary: Réception d’événements WhatsApp
+      description: |
+        WhatsApp envoie ici les événements quand un message arrive, un média est envoyé ou qu’un statut change.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                object:
+                  type: string
+                  example: whatsapp_business_account
+                entry:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      id:
+                        type: string
+                        example: "1506144613954900"
+                      changes:
+                        type: array
+                        items:
+                          type: object
+                          properties:
+                            field:
+                              type: string
+                              example: messages
+                            value:
+                              type: object
+                              properties:
+                                messaging_product:
+                                  type: string
+                                  example: whatsapp
+                                metadata:
+                                  type: object
+                                  properties:
+                                    display_phone_number:
+                                      type: string
+                                      example: "15551494957"
+                                    phone_number_id:
+                                      type: string
+                                      example: "873790915812096"
+                                contacts:
+                                  type: array
+                                  items:
+                                    type: object
+                                    properties:
+                                      profile:
+                                        type: object
+                                        properties:
+                                          name:
+                                            type: string
+                                            example: "Darboufatou Ayatohlla"
+                                      wa_id:
+                                        type: string
+                                        example: "23755388654"
+                                messages:
+                                  type: array
+                                  items:
+                                    type: object
+                                    properties:
+                                      from:
+                                        type: string
+                                        example: "23755388654"
+                                      id:
+                                        type: string
+                                        example: "wamid.HBgLMjM3NTUzODg2NTQV..."
+                                      timestamp:
+                                        type: string
+                                        example: "1761921389"
+                                      type:
+                                        type: string
+                                        example: "text"
+                                      text:
+                                        type: object
+                                        properties:
+                                          body:
+                                            type: string
+                                            example: "Hello"
+      responses:
+        "200":
+          description: Événement reçu avec succès
+        "400":
+          description: Mauvaise requête
+        "500":
+          description: Erreur interne du serveur
+
+components:
+  examples:
+    MessageText:
+      summary: Message texte
+      value:
+        object: "whatsapp_business_account"
+        entry:
+          - id: "1506144613954900"
+            changes:
+              - field: "messages"
+                value:
+                  messaging_product: "whatsapp"
+                  messages:
+                    - from: "23755388654"
+                      id: "wamid.xxx"
+                      timestamp: "1761921389"
+                      type: "text"
+                      text:
+                        body: "Hello"
+    MessageImage:
+      summary: Message image
+      value:
+        object: "whatsapp_business_account"
+        entry:
+          - id: "1506144613954900"
+            changes:
+              - field: "messages"
+                value:
+                  messaging_product: "whatsapp"
+                  messages:
+                    - from: "23755388654"
+                      id: "wamid.xxx"
+                      timestamp: "1761921589"
+                      type: "image"
+                      image:
+                        mime_type: "image/jpeg"
+                        sha256: "rdot6sD+4j7+tTfZ..."
+                        id: "1964070631042781"
+    MessageImageWithCaption:
+      summary: Image avec caption
+      value:
+        object: "whatsapp_business_account"
+        entry:
+          - id: "1506144613954900"
+            changes:
+              - field: "messages"
+                value:
+                  messaging_product: "whatsapp"
+                  messages:
+                    - from: "23755388654"
+                      type: "image"
+                      image:
+                        caption: "Captions"
+                        mime_type: "image/jpeg"
+                        id: "1800892213864882"
+    MessageAudio:
+      summary: Message audio (voix)
+      value:
+        object: "whatsapp_business_account"
+        entry:
+          - id: "1506144613954900"
+            changes:
+              - field: "messages"
+                value:
+                  messaging_product: "whatsapp"
+                  messages:
+                    - from: "23755388654"
+                      type: "audio"
+                      audio:
+                        mime_type: "audio/ogg; codecs=opus"
+                        id: "1336616621533681"
+                        voice: true
+    MessageVideo:
+      summary: Message vidéo
+      value:
+        object: "whatsapp_business_account"
+        entry:
+          - id: "1506144613954900"
+            changes:
+              - field: "messages"
+                value:
+                  messaging_product: "whatsapp"
+                  messages:
+                    - from: "23755388654"
+                      type: "video"
+                      video:
+                        mime_type: "video/mp4"
+                        id: "193847562827361"
+                        caption: "Demo video"
+    MessageStatus:
+      summary: Statut de message
+      value:
+        object: "whatsapp_business_account"
+        entry:
+          - id: "1506144613954900"
+            changes:
+              - field: "messages"
+                value:
+                  messaging_product: "whatsapp"
+                  statuses:
+                    - id: "wamid.HBgLMjM3NTUzODg2NTQ="
+                      status: "delivered"
+                      timestamp: "1761921700"
+                      recipient_id: "23755388654"

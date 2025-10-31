@@ -1,6 +1,10 @@
 import swaggerJSDoc from "swagger-jsdoc";
 import swaggerUi from "swagger-ui-express";
 import { Express } from "express";
+import dotenv from "dotenv";
+
+// Charger les variables d’environnement
+dotenv.config();
 
 export const setupSwagger = (app: Express) => {
   const options = {
@@ -14,11 +18,17 @@ export const setupSwagger = (app: Express) => {
       },
       servers: [
         {
-          url: "http://localhost:3000/api",
+          url: `${process.env.BASE_URL || "http://localhost:3000"}/api`,
         },
       ],
     },
-    apis: ["./src/routes/*.ts"], // chemin vers tes fichiers de routes avec annotations
+    // chemins pour toutes les routes où il y a des annotations Swagger
+    apis: [
+      "./src/routes/*.ts",
+      "./src/controllers/*.ts",
+      "./src/models/*.ts",
+      "./src/docs/**/*.yml",
+    ],
   };
 
   const swaggerSpec = swaggerJSDoc(options);
